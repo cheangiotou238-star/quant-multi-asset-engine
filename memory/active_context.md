@@ -1,7 +1,9 @@
 ## quant-multi-asset-engine 目前進行狀態 (active_context)
-- 主網站已重塑為《日系名家純本金波段選股工作台》：聚焦日系三大名家波段策略（遠藤洋 25MA 上升趨勢、茂爺爺日線三合一、森口亮 40% 法則與目標價②）+ ATR 防守止損價。
-- 頂部「實盤總本金 (USD)」與純本金風控閘門（單一標的 ≤20%、財報前 3 天禁買窗、整數股試算）已保留並強化。
-- Crypto CTA／REITs & Bonds／雙動能／執行橋接器已無損封存至 _archive/（crypto_cta、reits_bonds、dual_momentum、execution_bridges），詳見 _archive/ARCHIVE_MANIFEST.md。
-- quant_engine.py 已精簡：移除未呼叫的 Crypto/Income/Macro 函數（含 CTA/巨觀/雙動能/建議倉位與其常數、訊號），只保留個股 Stocks 波段邏輯；config.py 維持原狀。
-- 原完整快照 _archive/quant_engine.full_original.py 與 _archive/index.full_original.html。
-- 前端 index.html 與 public/index.html 保持一字不差同步。
+- 主網站已重塑為《PlainStock Check》（白話買股體檢站）：英文為主四語切換（EN/繁中/日本語/PT-PT），100% 純本金零槓桿風控保留。
+- 四大白話體檢卡：① 短期趨勢(現價 vs MA25) ② 動能(MA排列+RSI14+MACD) ③ 成長與合理價(Rule of 40 + EPS×PER目標價) ④ 止損與安全股數(2×ATR + 20%上限 + 最大損失)，每卡含白話說明、逐步算式與書目出處。
+- 任意代號即時查詢：優先讀 data/latest_signals.json + data/history/*.csv（秒開 AAPL/NVDA/2330.TW）；新代號走 Yahoo Finance v8/finance/chart + CORS 代理多重備援（直連→corsproxy.io→allorigins→重試）。
+- 新手範例標籤 AAPL / KO / NVDA / 2330.TW，進站預設 AAPL 直接顯示完整報告，無需等待。
+- 已移除所有「日系名家/遠藤洋/茂爺爺/森口亮」標題代名詞；書目出處仍保留於每卡底部（遠藤洋/藤本茂/森口亮/Wilder）。
+- 數據源說明卡（🔍）標明 Yahoo Finance 公開數據、報價延遲與資料時間戳記。
+- 視覺維持象牙白 #F8F9F4 × 深炭灰 #232528；前端純 JS 零依賴，符合 Windows 11 (6GB RAM) 輕量化。
+- index.html 與 public/index.html 保持逐位元組一致；quant_engine.py / config.py / data/* 未動。

@@ -1,227 +1,891 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>日系名家純本金波段選股工作台</title>
+<meta name="description" id="metaDesc" content="PlainStock Check — Beginner Stock Analyzer & Safe Position Calculator">
+<title id="pageTitle">PlainStock Check</title>
 <style>
-  :root{
-    --bg:#FBF9F4;--card:#FFFFFF;--ink:#23252B;--muted:#6E7278;--line:#E7E2D6;
-    --green:#2E7D32;--red:#B23A3A;--amber:#9A7B00;--blue:#1E5AA8;--gold:#C5A059;
-  }
-  *{box-sizing:border-box;margin:0;padding:0;}
-  body{background:var(--bg);color:var(--ink);font-family:"Segoe UI","Microsoft JhengHei","PingFang TC",sans-serif;line-height:1.55;max-width:1080px;margin:0 auto;padding:22px 18px 60px;}
-  header{text-align:center;margin-bottom:16px;}
-  header h1{font-family:Georgia,"Times New Roman",serif;font-size:1.5rem;letter-spacing:1px;font-weight:600;}
-  header .sub{color:var(--muted);font-size:.82rem;margin-top:6px;}
-  .health{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px;font-size:.78rem;color:var(--muted);}
-  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;}
-  .dot.green{background:var(--green);} .dot.red{background:var(--red);} .dot.amber{background:var(--amber);}
-
-  .capital-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:12px;}
-  .capital-bar label{font-size:.8rem;color:var(--muted);}
-  .capital-bar input{width:150px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;font-size:.9rem;color:var(--ink);}
-  .capital-bar .val{font-size:.85rem;color:var(--muted);}
-
-  .risk-gate{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:16px;}
-  .risk-gate .pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.78rem;color:var(--muted);}
-  .risk-gate .pill b{color:var(--ink);font-weight:600;}
-
-  .cards{display:flex;flex-direction:column;gap:14px;}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
-  .card .head{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;flex-wrap:wrap;}
-  .card .head .sym{font-size:1.05rem;font-weight:700;letter-spacing:.3px;}
-  .card .head .nm{color:var(--muted);font-size:.8rem;}
-  .card .head .sig{margin-left:auto;font-weight:600;font-size:.85rem;padding:3px 10px;border-radius:999px;border:1px solid var(--line);}
-  .sig.buy{color:var(--green);border-color:var(--green);background:#EEF6EE;}
-  .sig.hold{color:var(--blue);border-color:var(--blue);background:#EEF3FA;}
-  .sig.def{color:var(--amber);border-color:var(--amber);background:#FAF5E6;}
-  .sig.stop{color:var(--red);border-color:var(--red);background:#FAECEC;}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;}
-  .cell{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;}
-  .cell .k{font-size:.72rem;color:var(--muted);margin-bottom:3px;}
-  .cell .v{font-size:.95rem;font-weight:600;word-break:break-word;}
-  .v.green{color:var(--green);} .v.red{color:var(--red);} .v.amber{color:var(--amber);}
-  .banner{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px;text-align:center;}
-  .banner .lbl{color:var(--muted);font-size:.8rem;}
-  footer{text-align:center;color:var(--muted);font-size:.75rem;margin-top:26px;}
+:root{
+  --bg:#F8F9F4;--card:#FFFFFF;--ink:#232528;--muted:#6E7278;--line:#E7E2D6;
+  --green:#2E7D32;--red:#B23A3A;--amber:#9A7B00;--blue:#1E5AA8;--gold:#C5A059;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:"Segoe UI","Microsoft JhengHei","PingFang TC","Hiragino Sans",sans-serif;line-height:1.55;max-width:1080px;margin:0 auto;padding:18px 18px 64px;}
+.lang-wrap{display:flex;justify-content:flex-end;margin-bottom:8px;}
+.lang-switch{display:inline-flex;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;}
+.lang-switch button{border:none;background:transparent;color:var(--muted);font-size:.76rem;padding:5px 11px;border-radius:999px;cursor:pointer;font-family:inherit;}
+.lang-switch button.active{background:var(--ink);color:var(--bg);font-weight:600;}
+header{text-align:center;margin-bottom:14px;}
+header h1{font-family:Georgia,"Times New Roman",serif;font-size:1.55rem;letter-spacing:.5px;font-weight:600;}
+header .sub{color:var(--muted);font-size:.84rem;margin-top:6px;}
+.health{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px;font-size:.78rem;color:var(--muted);}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;}
+.dot.green{background:var(--green);}.dot.red{background:var(--red);}.dot.amber{background:var(--amber);}
+.capital-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px;}
+.capital-bar label{font-size:.8rem;color:var(--muted);}
+.capital-bar input{width:150px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;font-size:.9rem;color:var(--ink);}
+.capital-bar .val{font-size:.85rem;color:var(--muted);}
+.risk-gate{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px;}
+.risk-gate .pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.78rem;color:var(--muted);}
+.risk-gate .pill b{color:var(--ink);font-weight:600;}
+.searchbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:2px 0 8px;}
+.searchbar input{flex:1 1 260px;max-width:430px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font-size:.92rem;color:var(--ink);background:var(--card);}
+.searchbar button{padding:9px 16px;border:none;border-radius:8px;background:var(--ink);color:var(--bg);font-size:.88rem;cursor:pointer;font-weight:600;}
+.hint{text-align:center;color:var(--muted);font-size:.74rem;margin:2px 0 8px;}
+.examples{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 10px;}
+.examples .lbl{color:var(--muted);font-size:.76rem;align-self:center;}
+.examples button{border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:.8rem;padding:5px 12px;border-radius:999px;cursor:pointer;font-family:inherit;}
+.examples button:hover,.examples button.active{border-color:var(--blue);color:var(--blue);}
+.cards{display:flex;flex-direction:column;gap:14px;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+.checkcard h3{font-size:.97rem;margin-bottom:6px;}
+.why{background:var(--bg);border-left:3px solid var(--gold);padding:8px 12px;border-radius:6px;font-size:.82rem;color:var(--muted);margin-bottom:10px;}
+.calc{font-size:.84rem;}
+.calc .step{display:block;padding:3px 0;border-bottom:1px dashed var(--line);}
+.calc .step:last-child{border-bottom:none;}
+.calc .step b{font-weight:600;}
+.pass{color:var(--green);font-weight:600;}
+.fail{color:var(--red);font-weight:600;}
+.warn{color:var(--amber);font-weight:600;}
+.ref{margin-top:10px;font-size:.72rem;color:var(--muted);border-top:1px solid var(--line);padding-top:8px;}
+.report-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:12px;}
+.report-head .sym{font-size:1.25rem;font-weight:700;letter-spacing:.3px;}
+.report-head .nm{color:var(--muted);font-size:.82rem;}
+.report-head .sig{margin-left:auto;font-weight:600;font-size:.82rem;padding:3px 10px;border-radius:999px;border:1px solid var(--line);}
+.sig.buy{color:var(--green);border-color:var(--green);background:#EEF6EE;}
+.sig.hold{color:var(--blue);border-color:var(--blue);background:#EEF3FA;}
+.sig.watch{color:var(--amber);border-color:var(--amber);background:#FAF5E6;}
+.sig.stop{color:var(--red);border-color:var(--red);background:#FAECEC;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;}
+.cell{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;}
+.cell .k{font-size:.72rem;color:var(--muted);margin-bottom:3px;}
+.cell .v{font-size:.95rem;font-weight:600;word-break:break-word;}
+.v.green{color:var(--green);}.v.red{color:var(--red);}.v.amber{color:var(--amber);}
+.ds-card{background:#F0EDE2;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:16px 0 4px;}
+.ds-card h3{font-size:.9rem;margin-bottom:6px;}
+.ds-card p{font-size:.8rem;color:var(--muted);}
+.banner{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px;text-align:center;}
+.banner .lbl{color:var(--muted);font-size:.8rem;}
+footer{text-align:center;color:var(--muted);font-size:.75rem;margin-top:26px;}
+.spin{display:inline-block;animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
 </style>
 </head>
 <body>
+<div class="lang-wrap"><div class="lang-switch" id="langSwitch"></div></div>
 <header>
-  <h1>日系名家純本金波段選股工作台</h1>
-  <div class="sub" id="subtitle">載入中…</div>
+  <h1 id="title">PlainStock Check</h1>
+  <div class="sub" id="subtitle">Loading…</div>
   <div class="health" id="health"></div>
 </header>
 <div class="capital-bar">
-  <label for="cap">💰 實盤總本金 (USD)</label>
+  <label for="cap" id="capitalLabel">💰 Total Capital (USD)</label>
   <input type="number" id="cap" value="100000" min="1000" step="1000">
   <span class="val" id="capVal">$100,000</span>
 </div>
 <div class="risk-gate" id="riskGate"></div>
-<div id="content"></div>
-<footer>象牙白 × 深炭灰 · 日系三大名家波段策略 · 100% 純本金零槓桿</footer>
+<div class="searchbar">
+  <input type="text" id="ticker" autocomplete="off" spellcheck="false" placeholder="Enter any stock ticker (e.g. AAPL, 2330.TW, 0700.HK, 7203.T)">
+  <button id="searchBtn">Search</button>
+</div>
+<div class="hint" id="hint"></div>
+<div class="examples" id="examples"></div>
+<div id="report"></div>
+<div class="ds-card" id="dsCard"></div>
+<footer id="footer"></footer>
 <script>
 (function () {
   "use strict";
   var CAPITAL = 100000;
-  var MAX_SINGLE_WEIGHT_PCT = 0.20;   // 單一標的 ≤ 總本金 20%
-  var EARNINGS_BLACKOUT_DAYS = 3;     // 財報前禁買窗（天）
-  var DATA = null;
+  var MAX_SINGLE_WEIGHT_PCT = 0.20;
+  var EARNINGS_BLACKOUT_DAYS = 3;
+  var DEFAULT_SYMBOL = "AAPL";
+  var LOCALE = "en";
+  var LATEST = null;
+  var DATATS = null;
+  var ESTIMATES = {};
+  var LOCAL_MAP = {};
+  var CURRENT_SYMBOL = null;
+  var I18N = {};
 
-  function esc(s) {
-    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  function t(key) { var d = I18N[LOCALE] || I18N.en; if (key in d) return d[key]; if (key in I18N.en) return I18N.en[key]; return key; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function num(v, d) { if (v == null || isNaN(v)) return "N/A"; return Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function money(v) { return "$" + num(v, 2); }
+  function ccy(sym) { var s = String(sym || "").toUpperCase(); if (s.indexOf(".TW") >= 0) return "NT$"; if (s.indexOf(".HK") >= 0) return "HK$"; if (s.slice(-2) === ".T") return "¥"; return "$"; }
+  function isForeign(sym) { var s = String(sym || "").toUpperCase(); return s.indexOf(".TW") >= 0 || s.indexOf(".HK") >= 0 || s.slice(-2) === ".T"; }
+  var BOOKS = [
+    "Trend Filter: Yo Endo (遠藤洋), Small-Cap Concentrated Investment《小型株集中投資》",
+    "3-in-1 Momentum: Shigeru Fujimoto (藤本茂), Investment Teachings of a 90-Year-Old Trader《90歲日本傳奇散戶的投資心法 / 87歳、現役トレーダー シゲルさんの教え》",
+    "Growth & Fair Value: Ryo Moriguchi (森口亮), Excel Stock Selection Method《每天5分鐘分析，月賺13萬日圓的Excel選股法》",
+    "ATR Volatility Stop-Loss: J. Welles Wilder Jr., New Concepts in Technical Trading Systems"
+  ];
+
+  I18N.en = {
+    appTitle: "PlainStock Check",
+    appSubtitle: "Beginner Stock Analyzer & Safe Position Calculator",
+    footer: "Ivory White × Charcoal Gray · 100% Cash-Only, Zero Leverage · Data: Yahoo Finance",
+    loading: "Loading…",
+    capitalLabel: "💰 Total Capital (USD)",
+    riskTitle: "🛡️ Cash-Only Risk Gate",
+    riskSingleCap: "Single-symbol cap",
+    riskBlackout: "Earnings blackout window",
+    riskLeverage: "Leverage 0x",
+    riskShares: "Integer shares",
+    days: "days",
+    searchPlaceholder: "Enter any stock ticker (e.g. AAPL, 2330.TW, 0700.HK, 7203.T)",
+    searchButton: "Search",
+    marketHint: "US: AAPL / KO / NVDA  ·  TW: 2330.TW / 0050.TW  ·  HK: 0700.HK  ·  JP: 7203.T",
+    examplesLabel: "Beginner examples:",
+    price: "Current Price",
+    change: "Day Change",
+    dataSource: "Data Source",
+    asOf: "Data timestamp",
+    status: "Status",
+    earnings: "Next Earnings",
+    daysToEarnings: "days away",
+    earningsBlackout: "Earnings blackout window",
+    fxNote: "Prices are quoted in local currency; safe-share math assumes a USD-equivalent price.",
+    statusBuy: "🟢 Uptrend Buy",
+    statusHold: "🔵 Uptrend Hold",
+    statusWatch: "⚪ No Trend Yet",
+    statusStop: "🔴 Stop-Loss Exit",
+    statusNoData: "⚪ Insufficient Data",
+    whyLabel: "Why this matters",
+    calcLabel: "Step-by-step calculation",
+    refLabel: "📚 Methodology & Book References",
+    card1Title: "① Short-Term Trend — Price vs. 25-Day Moving Average",
+    card1Why: "The 25-day MA smooths out daily noise. When price stays above a rising 25-day MA, the short-term trend is up; below it, momentum is weak.",
+    c1_price: "Current price",
+    c1_ma25: "25-day moving average (MA25)",
+    c1_ma25Prev: "MA25 twenty trading days ago",
+    c1_rule: "Trend rule: price above MA25 AND MA25 rising",
+    c1_pass: "PASS — short-term uptrend confirmed",
+    c1_fail: "FAIL — no short-term uptrend yet",
+    card2Title: "② Market Momentum — MA Alignment + 14-Day RSI + MACD",
+    card2Why: "Three momentum checks are stronger than one: bullish MA stacking, a healthy RSI zone, and MACD above its signal line.",
+    c2_align: "MA alignment (MA20 > MA25 > MA60)",
+    c2_rsi: "14-day RSI (healthy zone 40–70)",
+    c2_macd: "MACD histogram (MACD − signal)",
+    c2_score: "Momentum score (0–3)",
+    c2_pass: "PASS — all three momentum checks",
+    c2_fail: "Not all momentum checks passed",
+    c2_bullish: "bullish alignment",
+    c2_notBullish: "not aligned",
+    card3Title: "③ Growth & Fair Value — Earnings Growth Rate & P/E Target Price",
+    card3Why: "Growth plus a sensible P/E tell you if the company is earning faster and whether the price is fair, not just hype.",
+    c3_rule40: "Rule of 40 = (Revenue Growth% + Operating Margin%) × 100",
+    c3_target: "Fair-value target = EPS × fair P/E",
+    c3_floor: "Downside floor = EPS × low P/E",
+    c3_pass: "PASS — Rule of 40 at or above 40",
+    c3_fail: "Below 40 — growth/margin not yet strong",
+    c3_na: "Fundamentals not available (see note)",
+    card4Title: "④ Stop-Loss & Safe Shares — 2×ATR Stop, 20% Cap, Max Loss",
+    card4Why: "Decide your exit line and position size before you buy. A 2×ATR stop and a 20% cash-only cap limit your worst-case loss.",
+    c4_atr: "ATR14 (14-day average true range)",
+    c4_atrStop: "2×ATR stop = price − 2 × ATR14",
+    c4_ma25Stop: "MA25 stop",
+    c4_defense: "Effective stop-loss line = max(2×ATR stop, MA25)",
+    c4_cap: "20% cash-only cap (of total capital)",
+    c4_shares: "Safe integer shares = floor(cap ÷ price)",
+    c4_cost: "Total cost at this price",
+    c4_maxLoss: "Max estimated loss = shares × (price − stop)",
+    dsTitle: "🔍 Why We Show Our Data Source",
+    dsBody: "Every number on this page comes from public Yahoo Finance market data. Quotes may be delayed by the exchange, and the timestamp below shows exactly when the data was generated — so you can always verify it yourself.",
+    errGeneric: "Something went wrong. Please try again.",
+    errRateLimit: "The data provider is rate-limiting us — retrying…",
+    errNoData: "No market data found for this ticker.",
+    errNetwork: "Network error — please check your connection and retry.",
+    errFundamentals: "Fundamental data (EPS / P/E) could not be fetched from the browser."
+  };
+  I18N.zh = {
+    appTitle: "白話買股體檢站",
+    appSubtitle: "新手投資入門與安全倉位計算器",
+    footer: "象牙白 × 深炭灰 · 100% 純本金零槓桿 · 數據來源 Yahoo Finance",
+    loading: "載入中…",
+    capitalLabel: "💰 實盤總本金 (USD)",
+    riskTitle: "🛡️ 純本金風控",
+    riskSingleCap: "單一標的上限",
+    riskBlackout: "財報前禁買窗",
+    riskLeverage: "槓桿 0x（零槓桿）",
+    riskShares: "整數股試算",
+    days: "天",
+    searchPlaceholder: "輸入任意股票代號（例：AAPL、2330.TW、0700.HK、7203.T）",
+    searchButton: "查詢",
+    marketHint: "美股：AAPL / KO / NVDA  ·  台股：2330.TW / 0050.TW  ·  港股：0700.HK  ·  日股：7203.T",
+    examplesLabel: "新手範例：",
+    price: "現價",
+    change: "當日漲跌",
+    dataSource: "數據來源",
+    asOf: "資料時間戳記",
+    status: "狀態",
+    earnings: "下次財報",
+    daysToEarnings: "天後",
+    earningsBlackout: "財報禁買窗",
+    fxNote: "價格以當地貨幣計價；安全股數試算假設價格已換算為美元等值。",
+    statusBuy: "🟢 趨勢買進",
+    statusHold: "🔵 趨勢多頭・續抱",
+    statusWatch: "⚪ 趨勢未立・觀望",
+    statusStop: "🔴 跌破防守・停損出場",
+    statusNoData: "⚪ 資料不足・觀望",
+    whyLabel: "為什麼要看這個",
+    calcLabel: "逐步計算過程",
+    refLabel: "📚 理論參考與書籍出處",
+    card1Title: "① 短期趨勢體檢 — 現價 vs 25日均線",
+    card1Why: "25日均線能濾掉每日雜訊。當價格站在一條「往上走」的25日均線之上，短期趨勢就是向上；跌破則動能偏弱。",
+    c1_price: "現價",
+    c1_ma25: "25日均線 (MA25)",
+    c1_ma25Prev: "20個交易日前 MA25",
+    c1_rule: "趨勢規則：現價 > MA25 且 MA25 持續上揚",
+    c1_pass: "✅ 通過 — 短期上升趨勢成立",
+    c1_fail: "❌ 未通過 — 短期趨勢尚未確立",
+    card2Title: "② 市場買氣與動能體檢 — 均線排列 + 14日RSI + MACD",
+    card2Why: "三個動能訊號比單一訊號更可靠：均線多頭排列、RSI 落在健康區間、MACD 站上訊號線。",
+    c2_align: "均線排列（MA20 > MA25 > MA60）",
+    c2_rsi: "14日 RSI（健康區間 40–70）",
+    c2_macd: "MACD 柱狀值（MACD − 訊號線）",
+    c2_score: "動能得分（0–3）",
+    c2_pass: "✅ 通過 — 三項動能全數達標",
+    c2_fail: "⚠️ 未全數通過動能檢核",
+    c2_bullish: "多頭排列",
+    c2_notBullish: "未達排列",
+    card3Title: "③ 公司賺錢速度與合理價試算 — 盈餘成長率 × 本益比目標價",
+    card3Why: "成長速度加上合理的本益比，能看出公司是否真的越賺越快、股價是否合理，而不是只靠題材。",
+    c3_rule40: "40% 法則 =（營收成長% + 營業利益率%）× 100",
+    c3_target: "合理目標價 = EPS × 合理本益比",
+    c3_floor: "預測低點 = EPS × 低檔本益比",
+    c3_pass: "✅ 通過 — 40% 法則 ≥ 40",
+    c3_fail: "⚠️ 低於 40 — 成長/利潤率尚不夠強",
+    c3_na: "基本面資料暫無法取得（詳見說明）",
+    card4Title: "④ 新手保命止損線與安全買入股數 — 2×ATR 止損 + 20% 上限 + 最大預估損失",
+    card4Why: "買進前先想好退場線與倉位大小。2×ATR 止損加上 20% 純本金上限，能把最壞損失框住。",
+    c4_atr: "ATR14（14日平均真實波幅）",
+    c4_atrStop: "2×ATR 止損 = 現價 − 2 × ATR14",
+    c4_ma25Stop: "MA25 止損",
+    c4_defense: "有效止損線 = max(2×ATR 止損, MA25)",
+    c4_cap: "20% 純本金上限（佔總本金）",
+    c4_shares: "安全整數股 = floor(20%上限 ÷ 現價)",
+    c4_cost: "以現價買入總成本",
+    c4_maxLoss: "最大預估損失 = 股數 ×（現價 − 止損線）",
+    dsTitle: "🔍 為什麼我們公開數據源",
+    dsBody: "本頁所有數字都來自 Yahoo Finance 公開市場數據。報價可能受交易所延遲影響，下方時間戳記標明資料產出時間，讓你能自行核對每一筆數字。",
+    errGeneric: "發生錯誤，請稍後再試。",
+    errRateLimit: "數據源正在限流 — 重試中…",
+    errNoData: "找不到此代號的市場資料。",
+    errNetwork: "網路錯誤 — 請檢查連線後再試。",
+    errFundamentals: "瀏覽器端無法取得基本面資料（EPS / 本益比）。"
+  };
+  I18N.ja = {
+    appTitle: "シンプル株式チェック",
+    appSubtitle: "初心者向け銘柄診断＆安全資金計算ツール",
+    footer: "アイボリー × チャコール · 100%自己資金・レバレッジゼロ · データ Yahoo Finance",
+    loading: "読み込み中…",
+    capitalLabel: "💰 運用元本 (USD)",
+    riskTitle: "🛡️ 自己資金リスク管理",
+    riskSingleCap: "単一銘柄の上限",
+    riskBlackout: "決算前の購入禁止期間",
+    riskLeverage: "レバレッジ 0x",
+    riskShares: "整数株で計算",
+    days: "日",
+    searchPlaceholder: "任意の銘柄コードを入力（例：AAPL、2330.TW、0700.HK、7203.T）",
+    searchButton: "検索",
+    marketHint: "米国株：AAPL / KO / NVDA  ·  台湾株：2330.TW / 0050.TW  ·  香港株：0700.HK  ·  日本株：7203.T",
+    examplesLabel: "初心者サンプル：",
+    price: "現在値",
+    change: "前日比",
+    dataSource: "データソース",
+    asOf: "データ時刻",
+    status: "状態",
+    earnings: "次回決算",
+    daysToEarnings: "日後",
+    earningsBlackout: "決算前の購入禁止",
+    fxNote: "価格は現地通貨建て。安全株数の計算は米ドル換算の価格を前提とします。",
+    statusBuy: "🟢 上昇トレンド買い",
+    statusHold: "🔵 上昇トレンド継続",
+    statusWatch: "⚪ トレンド未形成",
+    statusStop: "🔴 防衛ライン割れ・損切り",
+    statusNoData: "⚪ データ不足",
+    whyLabel: "なぜ見るのか",
+    calcLabel: "段階ごとの計算",
+    refLabel: "📚 手法と書籍の出典",
+    card1Title: "① 短期トレンド — 株価 vs 25日移動平均線",
+    card1Why: "25日移動平均線は日々のノイズをならします。株価が上向きの25日線の上にあれば短期トレンドは上、下回れば勢いは弱めです。",
+    c1_price: "現在値",
+    c1_ma25: "25日移動平均線 (MA25)",
+    c1_ma25Prev: "20営業日前の MA25",
+    c1_rule: "トレンド規則：株価 > MA25 かつ MA25 が上昇",
+    c1_pass: "✅ パス — 短期上昇トレンド成立",
+    c1_fail: "❌ 不成立 — 短期トレンド未形成",
+    card2Title: "② 市場の勢い — 移動平均線の並び + 14日RSI + MACD",
+    card2Why: "3つの勢いシグナルは1つより確かです。移動平均線の上向き配列、健全なRSIゾーン、MACDがシグナル線を上回ること。",
+    c2_align: "移動平均線の配列（MA20 > MA25 > MA60）",
+    c2_rsi: "14日 RSI（健全ゾーン 40–70）",
+    c2_macd: "MACDヒストグラム（MACD − シグナル）",
+    c2_score: "勢いスコア（0–3）",
+    c2_pass: "✅ パス — 3項目すべて達成",
+    c2_fail: "⚠️ すべては達成せず",
+    c2_bullish: "上昇配列",
+    c2_notBullish: "配列不成立",
+    card3Title: "③ 成長と割安度 — 利益成長率 × PER目標株価",
+    card3Why: "成長率と妥当なPERを合わせて見れば、会社が本当に早く稼いでいるか、株価が妥当かを判断できます。",
+    c3_rule40: "40%ルール =（売上成長% + 営業利益率%）× 100",
+    c3_target: "妥当目標株価 = EPS × 妥当PER",
+    c3_floor: "下値目安 = EPS × 低PER",
+    c3_pass: "✅ パス — 40%ルール ≥ 40",
+    c3_fail: "⚠️ 40未満 — 成長/利益率がまだ弱い",
+    c3_na: "ファンダメンタルズを取得できません",
+    card4Title: "④ 損切りラインと安全な株数 — 2×ATR + 20%上限 + 最大損失額",
+    card4Why: "買う前に退場ラインとポジション量を決めます。2×ATRの損切りと20%自己資金上限で最悪の損失を限定します。",
+    c4_atr: "ATR14（14日平均真の値幅）",
+    c4_atrStop: "2×ATR損切り = 株価 − 2 × ATR14",
+    c4_ma25Stop: "MA25損切り",
+    c4_defense: "有効損切りライン = max(2×ATR損切り, MA25)",
+    c4_cap: "20%自己資金上限（元本比）",
+    c4_shares: "安全な整数株 = floor(20%上限 ÷ 株価)",
+    c4_cost: "この価格での総コスト",
+    c4_maxLoss: "最大想定損失 = 株数 ×（株価 − 損切りライン）",
+    dsTitle: "🔍 データソースを公開する理由",
+    dsBody: "このページの数値はすべて Yahoo Finance の公開市場データに基づきます。株価は取引所の遅延を含む場合があり、下のタイムスタンプがデータ生成時点を示すので、いつでもご自身で確認できます。",
+    errGeneric: "エラーが発生しました。もう一度お試しください。",
+    errRateLimit: "データ提供元が制限中です — 再試行…",
+    errNoData: "この銘柄の市場データが見つかりません。",
+    errNetwork: "ネットワークエラー — 接続を確認して再試行してください。",
+    errFundamentals: "ブラウザからファンダメンタルズ（EPS / PER）を取得できません。"
+  };
+  I18N.pt = {
+    appTitle: "Análise Simples de Ações",
+    appSubtitle: "Guia para Iniciantes e Calculadora de Posição Segura",
+    footer: "Marfim × Cinza Carvão · 100% Capital Próprio, Sem Alavancagem · Dados: Yahoo Finance",
+    loading: "A carregar…",
+    capitalLabel: "💰 Capital Total (USD)",
+    riskTitle: "🛡️ Controlo de Risco (Só Capital Próprio)",
+    riskSingleCap: "Limite por símbolo",
+    riskBlackout: "Janela antes de resultados",
+    riskLeverage: "Alavancagem 0x",
+    riskShares: "Ações inteiras",
+    days: "dias",
+    searchPlaceholder: "Introduza um código de ação (ex.: AAPL, 2330.TW, 0700.HK, 7203.T)",
+    searchButton: "Pesquisar",
+    marketHint: "EUA: AAPL / KO / NVDA  ·  TW: 2330.TW / 0050.TW  ·  HK: 0700.HK  ·  JP: 7203.T",
+    examplesLabel: "Exemplos para iniciantes:",
+    price: "Preço Atual",
+    change: "Variação Diária",
+    dataSource: "Fonte de Dados",
+    asOf: "Carimbo de data",
+    status: "Estado",
+    earnings: "Próximos Resultados",
+    daysToEarnings: "dias restantes",
+    earningsBlackout: "Janela de bloqueio",
+    fxNote: "Os preços estão na moeda local; o cálculo de ações seguras assume um preço equivalente em USD.",
+    statusBuy: "🟢 Comprar (Tendência de Alta)",
+    statusHold: "🔵 Manter (Tendência)",
+    statusWatch: "⚪ Sem Tendência Ainda",
+    statusStop: "🔴 Sair (Stop-Loss)",
+    statusNoData: "⚪ Dados Insuficientes",
+    whyLabel: "Porque é importante",
+    calcLabel: "Cálculo passo a passo",
+    refLabel: "📚 Metodologia e Referências Bibliográficas",
+    card1Title: "① Tendência de Curto Prazo — Preço vs Média Móvel de 25 Dias",
+    card1Why: "A média móvel de 25 dias suaviza o ruído diário. Quando o preço fica acima de uma MA25 em alta, a tendência de curto prazo é de subida; abaixo dela, a força é fraca.",
+    c1_price: "Preço atual",
+    c1_ma25: "Média móvel de 25 dias (MA25)",
+    c1_ma25Prev: "MA25 há vinte sessões",
+    c1_rule: "Regra de tendência: preço acima da MA25 E MA25 em subida",
+    c1_pass: "✅ PASSA — tendência de subida confirmada",
+    c1_fail: "❌ FALHA — ainda sem tendência de subida",
+    card2Title: "② Momento do Mercado — Alinhamento de Médias + RSI 14 + MACD",
+    card2Why: "Três sinais de momento valem mais do que um: médias alinhadas em alta, RSI numa zona saudável e MACD acima da linha de sinal.",
+    c2_align: "Alinhamento de médias (MA20 > MA25 > MA60)",
+    c2_rsi: "RSI de 14 dias (zona saudável 40–70)",
+    c2_macd: "Histograma MACD (MACD − sinal)",
+    c2_score: "Pontuação de momento (0–3)",
+    c2_pass: "✅ PASSA — os três sinais confirmados",
+    c2_fail: "⚠️ Nem todos os sinais confirmados",
+    c2_bullish: "alinhamento de alta",
+    c2_notBullish: "sem alinhamento",
+    card3Title: "③ Crescimento e Valor Justo — Taxa de Crescimento × Preço-Alvo P/E",
+    card3Why: "O crescimento com um P/E sensato mostra se a empresa está a ganhar mais depressa e se o preço é justo, não apenas entusiasmo.",
+    c3_rule40: "Regra dos 40 = (Crescimento Receitas% + Margem Operacional%) × 100",
+    c3_target: "Preço-alvo justo = EPS × P/E justo",
+    c3_floor: "Piso de queda = EPS × P/E baixo",
+    c3_pass: "✅ PASSA — Regra dos 40 ≥ 40",
+    c3_fail: "⚠️ Abaixo de 40 — crescimento/margem ainda fracos",
+    c3_na: "Dados fundamentais indisponíveis (ver nota)",
+    card4Title: "④ Stop-Loss e Ações Seguras — Stop 2×ATR + Limite 20% + Perda Máxima",
+    card4Why: "Defina a saída e o tamanho da posição antes de comprar. Um stop de 2×ATR e um limite de 20% só com capital próprio limitam a pior perda.",
+    c4_atr: "ATR14 (intervalo médio real de 14 dias)",
+    c4_atrStop: "Stop 2×ATR = preço − 2 × ATR14",
+    c4_ma25Stop: "Stop MA25",
+    c4_defense: "Linha de stop eficaz = max(stop 2×ATR, MA25)",
+    c4_cap: "Limite de 20% só capital próprio (do capital total)",
+    c4_shares: "Ações inteiras seguras = floor(limite ÷ preço)",
+    c4_cost: "Custo total a este preço",
+    c4_maxLoss: "Perda máxima estimada = ações × (preço − stop)",
+    dsTitle: "🔍 Porque Mostramos a Nossa Fonte de Dados",
+    dsBody: "Todos os números desta página vêm de dados públicos de mercado do Yahoo Finance. As cotações podem sofrer atraso da bolsa, e o carimbo abaixo mostra o momento exato em que os dados foram gerados — para que possa sempre verificar.",
+    errGeneric: "Ocorreu um erro. Tente novamente.",
+    errRateLimit: "O fornecedor de dados está a limitar-nos — a tentar novamente…",
+    errNoData: "Sem dados de mercado para este código.",
+    errNetwork: "Erro de rede — verifique a ligação e tente novamente.",
+    errFundamentals: "Não foi possível obter dados fundamentais (EPS / P/E) a partir do navegador."
+  };
+  // ===== 技術指標計算 =====
+  function smaSeries(vals, n) {
+    var out = new Array(vals.length); var sum = 0;
+    for (var i = 0; i < vals.length; i++) {
+      var x = vals[i];
+      if (x == null || isNaN(x)) { out[i] = null; continue; }
+      sum += x; if (i >= n) sum -= vals[i - n];
+      out[i] = (i >= n - 1) ? sum / n : null;
+    }
+    return out;
+  }
+  function smaLast(vals, n) { var a = smaSeries(vals, n); return a[a.length - 1]; }
+  function ewmSeries(vals, alpha, minPeriods) {
+    var out = new Array(vals.length); var prev = null;
+    for (var i = 0; i < vals.length; i++) {
+      var x = vals[i];
+      if (x == null || isNaN(x)) { out[i] = null; prev = null; continue; }
+      prev = (prev == null) ? x : (1 - alpha) * prev + alpha * x;
+      out[i] = prev;
+    }
+    if (minPeriods > 0) { var lim = Math.min(minPeriods - 1, vals.length); for (var j = 0; j < lim; j++) out[j] = null; }
+    return out;
+  }
+  function rsiLast(closes, period) {
+    var n = closes.length; if (n <= period) return null;
+    var gains = [], losses = [];
+    for (var i = 1; i < n; i++) {
+      var d = closes[i] - closes[i - 1];
+      gains.push(Math.max(d, 0)); losses.push(Math.max(-d, 0));
+    }
+    var ag = ewmSeries(gains, 1 / period, period), al = ewmSeries(losses, 1 / period, period);
+    var g = ag[ag.length - 1], l = al[al.length - 1];
+    if (g == null || l == null) return null;
+    if (l === 0) return 100;
+    return 100 - 100 / (1 + g / l);
+  }
+  function atrLast(highs, lows, closes, period) {
+    var n = closes.length; if (n <= period) return null;
+    var trs = [];
+    for (var i = 1; i < n; i++) {
+      trs.push(Math.max(highs[i] - lows[i], Math.abs(highs[i] - closes[i - 1]), Math.abs(lows[i] - closes[i - 1])));
+    }
+    var e = ewmSeries(trs, 1 / period, period);
+    return e[e.length - 1];
+  }
+  function macdLast(closes, fast, slow, signal) {
+    var ef = ewmSeries(closes, 2 / (fast + 1), 0), es = ewmSeries(closes, 2 / (slow + 1), 0);
+    var macd = []; for (var i = 0; i < closes.length; i++) macd.push(ef[i] - es[i]);
+    var sig = ewmSeries(macd, 2 / (signal + 1), 0);
+    var k = closes.length - 1;
+    return { macd: macd[k], signal: sig[k], hist: macd[k] - sig[k] };
+  }
+  function computeFromSeries(series) {
+    var closes = [], highs = [], lows = [];
+    for (var i = 0; i < series.length; i++) { var p = series[i]; closes.push(p.close); highs.push(p.high); lows.push(p.low); }
+    var n = closes.length;
+    var price = closes[n - 1];
+    var prev = n > 1 ? closes[n - 2] : null;
+    var changePct = (prev != null && prev !== 0) ? (price / prev - 1) * 100 : null;
+    var ma25Arr = smaSeries(closes, 25);
+    var prevMa25 = (ma25Arr.length > 21) ? ma25Arr[ma25Arr.length - 21] : null;
+    var m = macdLast(closes, 12, 26, 9);
+    return {
+      price: price, changePct: changePct,
+      ma20: smaLast(closes, 20), ma25: smaLast(closes, 25), ma60: smaLast(closes, 60), ma200: smaLast(closes, 200),
+      prevMa25: prevMa25, rsi: rsiLast(closes, 14), atr: atrLast(highs, lows, closes, 14),
+      macd: m.macd, macdSignal: m.signal, macdHist: m.hist
+    };
+  }
+  // ===== 資料提供層 =====
+  var JSON_BASE_PATHS = ["./public/data/", "./data/", "/public/data/", "/data/"];
+  var CSV_PATHS = ["./data/history/", "/data/history/", "./public/data/history/", "/public/data/history/"];
+  function fetchTextTimeout(url, ms) {
+    return new Promise(function (res, rej) {
+      var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+      var t = setTimeout(function () { if (ctrl) ctrl.abort(); rej(new Error("timeout")); }, ms || 12000);
+      var opt = { cache: "no-store" }; if (ctrl) opt.signal = ctrl.signal;
+      fetch(url, opt).then(function (r) { if (!r.ok) { rej(new Error("http " + r.status)); return; } return r.text(); })
+        .then(function (txt) { clearTimeout(t); res(txt); })
+        .catch(function (e) { clearTimeout(t); rej(e); });
     });
   }
-  function num(v, d) {
-    if (v == null || isNaN(v)) return "N/A";
-    return Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  function fetchFirst(urls, ms) {
+    var idx = 0;
+    function next() { if (idx >= urls.length) return Promise.reject(new Error("all failed")); return fetchTextTimeout(urls[idx++], ms).catch(next); }
+    return next();
   }
-  function sigClass(s) {
-    if (!s) return "";
-    if (s.indexOf("🟢") === 0) return "buy";
-    if (s.indexOf("🔵") === 0) return "hold";
-    if (s.indexOf("🔴") === 0) return "stop";
-    return "def";
-  }
-  function cell(k, v, cls) {
-    return '<div class="cell"><div class="k">' + esc(k) + '</div><div class="v ' + (cls || "") + '">' + v + "</div></div>";
-  }
-
-  // 純本金整數股試算：單一標的 ≤ 20% 上限 + 整數股
-  function pureShares(r) {
-    if (!r || r.price == null || r.suggested_weight_pct == null || r.suggested_weight_pct <= 0) {
-      return '<span class="v amber">⏸️ 不新建買單</span>';
+  function parseCsv(text) {
+    var lines = String(text || "").replace(/^\uFEFF/, "").split(/\r?\n/);
+    function parseLine(line) {
+      var out = [], cur = "", inQ = false;
+      for (var i = 0; i < line.length; i++) {
+        var ch = line[i];
+        if (inQ) { if (ch === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else inQ = false; } else cur += ch; }
+        else { if (ch === '"') inQ = true; else if (ch === ',') { out.push(cur); cur = ""; } else cur += ch; }
+      }
+      out.push(cur); return out;
     }
-    var alloc = CAPITAL * (r.suggested_weight_pct / 100);
-    var cap = CAPITAL * MAX_SINGLE_WEIGHT_PCT;
-    var effective = Math.min(alloc, cap);
-    var shares = Math.floor(effective / r.price);
-    var note = alloc > cap ? ' <span class="v amber">（已套用 20% 上限）</span>' : '';
-    return '<span class="v green">' + num(shares, 0) + " 股" + note + "</span>";
-  }
-
-  // 財報前禁買窗檢查
-  function earningsGate(r) {
-    var ed = r.earnings_date;
-    if (!ed) return '<span class="v">N/A</span>';
-    var d = new Date(String(ed).slice(0, 10) + "T00:00:00");
-    var today = new Date();
-    today.setHours(0, 0, 0, 0);
-    var days = Math.floor((d - today) / 86400000);
-    if (days >= 0 && days <= EARNINGS_BLACKOUT_DAYS) {
-      return '<span class="v red">📅 財報前 ' + days + ' 天（禁買窗）</span>';
+    var rows = []; for (var i = 0; i < lines.length; i++) { var ln = lines[i].trim(); if (ln) rows.push(parseLine(ln)); }
+    if (rows.length < 2) return null;
+    var header = rows[0];
+    function col(names) { for (var i = 0; i < header.length; i++) { var h = header[i].toLowerCase(); for (var j = 0; j < names.length; j++) if (h === names[j]) return i; } return -1; }
+    var iC = col(["close"]); if (iC < 0) return null;
+    var iD = col(["date"]), iO = col(["open"]), iH = col(["high"]), iL = col(["low"]);
+    var series = [];
+    for (var r = 1; r < rows.length; r++) {
+      var c = rows[r]; var close = parseFloat(c[iC]); if (isNaN(close)) continue;
+      series.push({
+        date: iD >= 0 ? c[iD] : null,
+        open: iO >= 0 ? parseFloat(c[iO]) : close,
+        high: iH >= 0 ? parseFloat(c[iH]) : close,
+        low: iL >= 0 ? parseFloat(c[iL]) : close,
+        close: close
+      });
     }
-    return '<span class="v green">📅 距財報 ' + days + ' 天</span>';
+    return series.length >= 30 ? series : null;
   }
-
-  // 純本金風控閘門狀態列
+  function fetchCsvSeries(symbol) {
+    var urls = CSV_PATHS.map(function (p) { return p + encodeURIComponent(symbol) + ".csv?t=" + Date.now(); });
+    return fetchFirst(urls, 8000).then(parseCsv).catch(function () { return null; });
+  }
+  var PROXY_BUILDERS = [
+    function (s) { return "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(s) + "?range=6mo&interval=1d"; },
+    function (s) { return "https://corsproxy.io/?url=" + encodeURIComponent("https://query1.finance.yahoo.com/v8/finance/chart/" + s + "?range=6mo&interval=1d"); },
+    function (s) { return "https://api.allorigins.win/raw?url=" + encodeURIComponent("https://query1.finance.yahoo.com/v8/finance/chart/" + s + "?range=6mo&interval=1d"); }
+  ];
+  function parseChartJson(obj) {
+    var r = obj && obj.chart && obj.chart.result && obj.chart.result[0];
+    if (!r) return null;
+    var meta = r.meta || {}, ts = r.timestamp || [];
+    var q = r.indicators && r.indicators.quote && r.indicators.quote[0];
+    if (!q || !q.close) return null;
+    var series = [];
+    for (var i = 0; i < q.close.length; i++) {
+      var c = q.close[i]; if (c == null || isNaN(c)) continue;
+      series.push({
+        date: ts[i] ? new Date(ts[i] * 1000).toISOString().slice(0, 10) : null,
+        open: (q.open && q.open[i] != null) ? q.open[i] : c,
+        high: (q.high && q.high[i] != null) ? q.high[i] : c,
+        low: (q.low && q.low[i] != null) ? q.low[i] : c,
+        close: c
+      });
+    }
+    return { series: series, meta: meta };
+  }
+  function fetchLive(symbol) {
+    var idx = 0, attempt = 0;
+    function next() {
+      if (idx >= PROXY_BUILDERS.length) { idx = 0; attempt++; if (attempt >= 2) return Promise.reject(new Error("live failed")); }
+      var url = PROXY_BUILDERS[idx++]("" + symbol);
+      return fetchTextTimeout(url, 12000).then(function (txt) {
+        var obj; try { obj = JSON.parse(txt); } catch (e) { return next(); }
+        var parsed = parseChartJson(obj);
+        if (!parsed || !parsed.series || parsed.series.length < 40) return next();
+        return parsed;
+      }).catch(next);
+    }
+    return next();
+  }
+  // ===== 報表建構 =====
+  function el(id) { return document.getElementById(id); }
+  function nowStamp() { return new Date().toISOString().slice(0, 19).replace("T", " "); }
+  function statusTextFor(v) {
+    if (v === "buy") return t("statusBuy");
+    if (v === "hold") return t("statusHold");
+    if (v === "stop") return t("statusStop");
+    return t("statusWatch");
+  }
+  function statusClass(v) { return v; }
+  function cell(k, v, cls) { return '<div class="cell"><div class="k">' + esc(k) + '</div><div class="v ' + (cls || "") + '">' + esc(v) + '</div></div>'; }
+  function step(k, v, cls) { return '<span class="step">' + esc(k) + ' = <b' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(v) + '</b></span>'; }
+  function stepNote(text, cls) { return '<span class="step' + (cls ? ' ' + cls : '') + '">' + esc(text) + '</span>'; }
+  function indFromRecord(rec) {
+    return {
+      price: rec.price, changePct: rec.change_pct,
+      ma20: rec.ma20, ma25: rec.ma25, ma60: rec.ma60, ma200: rec.ma200,
+      prevMa25: null, rsi: rec.rsi14, atr: rec.atr14,
+      macd: null, macdSignal: null, macdHist: null
+    };
+  }
+  function localExtra(rec, est) {
+    var target = rec.target_price_2, floor = rec.floor_price;
+    var basePer = est.base_per, perLow = est.per_low_avg;
+    return {
+      dataSource: rec.data_source || "Local CSV Cache",
+      timestamp: DATATS || "—",
+      earningsDate: rec.earnings_date || null,
+      rule40: rec.rule_of_40, rule40Pass: rec.rule_of_40_pass,
+      targetPrice: target, floorPrice: floor,
+      epsNext: (target != null && basePer) ? target / basePer : null,
+      eps: (floor != null && perLow) ? floor / perLow : null,
+      basePer: basePer, perLow: perLow
+    };
+  }
+  function buildReportObject(symbol, name, ind, extra, rec) {
+    var price = ind.price, atr = ind.atr, ma25 = ind.ma25;
+    var trendUp;
+    if (rec && rec.endo_uptrend != null) trendUp = !!rec.endo_uptrend;
+    else trendUp = (price != null && ma25 != null && price > ma25 && ind.prevMa25 != null && ma25 > ind.prevMa25);
+    var ma20 = ind.ma20, ma60 = ind.ma60;
+    var align = (ma20 != null && ma25 != null && ma60 != null && ma20 > ma25 && ma25 > ma60);
+    var rsi = ind.rsi;
+    var rsiOk = (rsi != null && ((rsi >= 40 && rsi <= 70) || rsi < 35));
+    var macdOk = (ind.macdHist != null && ind.macdHist > 0);
+    var momentumScore = (align ? 1 : 0) + (rsiOk ? 1 : 0) + (macdOk ? 1 : 0);
+    var atrStop = (price != null && atr != null) ? price - 2 * atr : null;
+    var defense = null;
+    if (ma25 != null && atrStop != null) defense = Math.max(ma25, atrStop);
+    else if (atrStop != null) defense = atrStop;
+    else if (ma25 != null) defense = ma25;
+    var broke = (price != null && defense != null && price < defense);
+    var verdict = broke ? "stop" : (!trendUp ? "watch" : (momentumScore >= 3 ? "buy" : "hold"));
+    var cap20 = CAPITAL * MAX_SINGLE_WEIGHT_PCT;
+    var shares = (price != null && price > 0) ? Math.floor(cap20 / price) : null;
+    var cost = (shares != null && price != null) ? shares * price : null;
+    var maxLoss = (shares != null && price != null && defense != null) ? shares * (price - defense) : null;
+    var hasFundamentals = (extra.rule40 != null || extra.targetPrice != null || extra.epsNext != null || extra.eps != null);
+    return {
+      symbol: symbol, name: name, price: price, changePct: ind.changePct, ccy: ccy(symbol), foreign: isForeign(symbol),
+      dataSource: extra.dataSource || "—", timestamp: extra.timestamp || "—", earningsDate: extra.earningsDate || null,
+      ma25: ma25, prevMa25: ind.prevMa25, trendUp: trendUp,
+      ma20: ma20, ma60: ma60, align: align, rsi: rsi, rsiOk: rsiOk,
+      macd: ind.macd, macdSignal: ind.macdSignal, macdHist: ind.macdHist, macdOk: macdOk, momentumScore: momentumScore,
+      rule40: extra.rule40, rule40Pass: extra.rule40Pass, targetPrice: extra.targetPrice, floorPrice: extra.floorPrice,
+      epsNext: extra.epsNext, eps: extra.eps, basePer: extra.basePer, perLow: extra.perLow, hasFundamentals: hasFundamentals,
+      atr: atr, atrStop: atrStop, ma25Stop: ma25, defense: defense,
+      cap20: cap20, shares: shares, cost: cost, maxLoss: maxLoss,
+      verdict: verdict, statusText: statusTextFor(verdict)
+    };
+  }
   function renderRiskGate() {
     var cap20 = CAPITAL * MAX_SINGLE_WEIGHT_PCT;
-    document.getElementById("riskGate").innerHTML =
-      '<span class="pill">🛡️ 純本金風控</span>' +
-      '<span class="pill">單一標的上限 <b>20%</b>（$' + num(cap20, 0) + '）</span>' +
-      '<span class="pill">財報前禁買窗 <b>' + EARNINGS_BLACKOUT_DAYS + ' 天</b></span>' +
-      '<span class="pill">槓桿 <b>0x</b>（零槓桿）</span>' +
-      '<span class="pill">整數股試算 <b>✅</b></span>';
+    el("riskGate").innerHTML =
+      '<span class="pill">' + esc(t("riskTitle")) + '</span>' +
+      '<span class="pill">' + esc(t("riskSingleCap")) + ' <b>' + (MAX_SINGLE_WEIGHT_PCT * 100) + '%</b> (' + money(cap20) + ')</span>' +
+      '<span class="pill">' + esc(t("riskBlackout")) + ' <b>' + EARNINGS_BLACKOUT_DAYS + ' ' + esc(t("days")) + '</b></span>' +
+      '<span class="pill">' + esc(t("riskLeverage")) + '</span>' +
+      '<span class="pill">' + esc(t("riskShares")) + ' <b>✅</b></span>';
   }
-
-  function renderStocks() {
-    var list = (DATA && DATA.assets && DATA.assets.Stocks) || [];
-    var html = '<div class="cards">';
-    list.forEach(function (r) {
-      html += '<div class="card"><div class="head">'
-        + '<span class="sym">' + esc(r.symbol) + '</span>'
-        + '<span class="nm">' + esc(r.name) + '</span>'
-        + '<span class="sig ' + sigClass(r.signal) + '">' + esc(r.signal) + "</span></div>";
-      html += '<div class="grid">'
-        + cell("現價", num(r.price, 2))
-        + cell("遠藤洋 25MA 上升趨勢", r.endo_25ma_status || "N/A", r.endo_uptrend ? "green" : "red")
-        + cell("茂爺爺日線三合一", r.fujimoto_3in1_status || "N/A", (r.fujimoto_3in1_count >= 3) ? "green" : "amber")
-        + cell("森口亮 40% 法則", (r.rule_of_40 == null ? "N/A" : num(r.rule_of_40, 1) + "%" + (r.rule_of_40_pass ? " ✅" : "")), r.rule_of_40_pass ? "green" : "amber")
-        + cell("森口亮 目標價②", num(r.target_price_2, 2))
-        + cell("ATR 防守止損價", num(r.atr_defense_sl, 2), "red")
-        + cell("建議倉位", (r.suggested_weight_pct == null ? "0" : num(r.suggested_weight_pct, 2) + "%"))
-        + cell("純本金整數股買入", pureShares(r))
-        + cell("財報禁買窗", earningsGate(r))
-        + "</div></div>";
-    });
-    html += "</div>";
-    document.getElementById("content").innerHTML = html;
+  var LANGS = [["en", "EN"], ["zh", "繁中"], ["ja", "日本語"], ["pt", "PT"]];
+  var EXAMPLES = ["AAPL", "KO", "NVDA", "2330.TW"];
+  function renderLang() {
+    var html = "";
+    for (var i = 0; i < LANGS.length; i++) html += '<button data-lang="' + LANGS[i][0] + '" class="' + (LOCALE === LANGS[i][0] ? "active" : "") + '">' + LANGS[i][1] + '</button>';
+    el("langSwitch").innerHTML = html;
   }
-  function headerInfo() {
-    var d = DATA || {};
-    var sub = document.getElementById("subtitle");
-    var gen = d.generated_at ? ("更新於 " + String(d.generated_at).replace("T", " ").slice(0, 19)) : "尚未載入";
-    sub.textContent = gen;
-    var h = d.system_health || {};
-    var health = document.getElementById("health");
+  function renderExamples() {
+    var html = '<span class="lbl">' + esc(t("examplesLabel")) + '</span>';
+    for (var i = 0; i < EXAMPLES.length; i++) html += '<button data-sym="' + EXAMPLES[i] + '" class="' + (CURRENT_SYMBOL === EXAMPLES[i] ? "active" : "") + '">' + EXAMPLES[i] + '</button>';
+    el("examples").innerHTML = html;
+  }
+  function renderHealth() {
+    var h = (LATEST && LATEST.system_health) || {};
     var parts = [];
-    if (h.live_count) parts.push('<span><span class="dot green"></span>Live ' + h.live_count + "</span>");
-    if (h.fallback_count) parts.push('<span><span class="dot amber"></span>快取 ' + h.fallback_count + "</span>");
-    if (h.degraded) parts.push('<span><span class="dot red"></span>降級：' + h.failed_symbols.join(",") + "</span>");
-    health.innerHTML = parts.join("");
+    if (h.live_count) parts.push('<span><span class="dot green"></span>Live ' + h.live_count + '</span>');
+    if (h.fallback_count) parts.push('<span><span class="dot amber"></span>Cache ' + h.fallback_count + '</span>');
+    if (h.degraded && h.failed_symbols && h.failed_symbols.length) parts.push('<span><span class="dot red"></span>' + h.failed_symbols.join(",") + '</span>');
+    el("health").innerHTML = parts.join("");
   }
-
-  var JSON_BASE_PATHS = ["./public/data/", "./data/", "/public/data/", "/data/"];
-
-  function loadJsonMultiPath(basename) {
+  function renderDs() { el("dsCard").innerHTML = '<h3>' + esc(t("dsTitle")) + '</h3><p>' + esc(t("dsBody")) + '</p>'; }
+  function renderLoading() { el("report").innerHTML = '<div class="banner"><div class="lbl"><span class="spin">⏳</span> ' + esc(t("loading")) + '</div></div>'; }
+  function renderError(msg) { el("report").innerHTML = '<div class="banner"><div class="lbl">' + esc(msg) + '</div></div>'; }
+  function card1(rep) {
+    var c = rep.ccy;
+    var steps = step(t("c1_price"), c + num(rep.price, 2)) +
+      step(t("c1_ma25"), c + num(rep.ma25, 2)) +
+      step(t("c1_ma25Prev"), rep.prevMa25 == null ? "N/A" : c + num(rep.prevMa25, 2)) +
+      stepNote(t("c1_rule")) +
+      stepNote(rep.trendUp ? t("c1_pass") : t("c1_fail"), rep.trendUp ? "pass" : "fail");
+    return '<div class="card checkcard"><h3>' + esc(t("card1Title")) + '</h3>' +
+      '<div class="why">' + esc(t("card1Why")) + '</div>' +
+      '<div class="calc">' + steps + '</div>' +
+      '<div class="ref">' + esc(t("refLabel")) + '<br>' + esc(BOOKS[0]) + '</div></div>';
+  }
+  function card2(rep) {
+    var alignVal = rep.align
+      ? t("c2_bullish") + " (MA20 " + num(rep.ma20, 2) + " > MA25 " + num(rep.ma25, 2) + " > MA60 " + num(rep.ma60, 2) + ")"
+      : t("c2_notBullish") + " (MA20 " + num(rep.ma20, 2) + ", MA25 " + num(rep.ma25, 2) + ", MA60 " + num(rep.ma60, 2) + ")";
+    var macdVal = rep.macd == null ? "N/A" : num(rep.macdHist, 2) + " (MACD " + num(rep.macd, 2) + " − signal " + num(rep.macdSignal, 2) + ")";
+    var steps = step(t("c2_align"), alignVal, rep.align ? "pass" : "") +
+      step(t("c2_rsi"), num(rep.rsi, 2), rep.rsiOk ? "pass" : "") +
+      step(t("c2_macd"), macdVal, rep.macdOk ? "pass" : "") +
+      step(t("c2_score"), num(rep.momentumScore, 0) + " / 3") +
+      stepNote(rep.momentumScore >= 3 ? t("c2_pass") : t("c2_fail"), rep.momentumScore >= 3 ? "pass" : "warn");
+    return '<div class="card checkcard"><h3>' + esc(t("card2Title")) + '</h3>' +
+      '<div class="why">' + esc(t("card2Why")) + '</div>' +
+      '<div class="calc">' + steps + '</div>' +
+      '<div class="ref">' + esc(t("refLabel")) + '<br>' + esc(BOOKS[1]) + '</div></div>';
+  }
+  function card3(rep) {
+    var c = rep.ccy;
+    var ruleVal = rep.rule40 == null ? "N/A" : num(rep.rule40, 1) + "%";
+    var targetVal = "N/A";
+    if (rep.targetPrice != null) {
+      targetVal = c + num(rep.targetPrice, 2);
+      if (rep.epsNext != null && rep.basePer != null) targetVal += " (EPS " + num(rep.epsNext, 2) + " × P/E " + num(rep.basePer, 1) + ")";
+    }
+    var floorVal = "N/A";
+    if (rep.floorPrice != null) {
+      floorVal = c + num(rep.floorPrice, 2);
+      if (rep.eps != null && rep.perLow != null) floorVal += " (EPS " + num(rep.eps, 2) + " × P/E " + num(rep.perLow, 1) + ")";
+    }
+    var steps = step(t("c3_rule40"), ruleVal) + step(t("c3_target"), targetVal) + step(t("c3_floor"), floorVal);
+    if (!rep.hasFundamentals || rep.rule40 == null) steps += stepNote(t("c3_na"), "warn");
+    else steps += stepNote(rep.rule40Pass ? t("c3_pass") : t("c3_fail"), rep.rule40Pass ? "pass" : "warn");
+    return '<div class="card checkcard"><h3>' + esc(t("card3Title")) + '</h3>' +
+      '<div class="why">' + esc(t("card3Why")) + '</div>' +
+      '<div class="calc">' + steps + '</div>' +
+      '<div class="ref">' + esc(t("refLabel")) + '<br>' + esc(BOOKS[2]) + '</div></div>';
+  }
+  function card4(rep) {
+    var c = rep.ccy;
+    var steps = step(t("c4_atr"), num(rep.atr, 2)) +
+      step(t("c4_atrStop"), rep.atrStop == null ? "N/A" : c + num(rep.atrStop, 2) + " (" + num(rep.price, 2) + " − 2 × " + num(rep.atr, 2) + ")") +
+      step(t("c4_ma25Stop"), rep.ma25Stop == null ? "N/A" : c + num(rep.ma25Stop, 2)) +
+      step(t("c4_defense"), rep.defense == null ? "N/A" : c + num(rep.defense, 2), "fail") +
+      step(t("c4_cap"), money(rep.cap20) + " (" + (MAX_SINGLE_WEIGHT_PCT * 100) + "% × " + money(CAPITAL) + ")") +
+      step(t("c4_shares"), rep.shares == null ? "N/A" : num(rep.shares, 0) + " (" + money(rep.cap20) + " ÷ " + c + num(rep.price, 2) + ")") +
+      step(t("c4_cost"), rep.cost == null ? "N/A" : money(rep.cost)) +
+      step(t("c4_maxLoss"), rep.maxLoss == null ? "N/A" : money(rep.maxLoss), "fail");
+    if (rep.foreign) steps += stepNote("ℹ️ " + t("fxNote"), "warn");
+    return '<div class="card checkcard"><h3>' + esc(t("card4Title")) + '</h3>' +
+      '<div class="why">' + esc(t("card4Why")) + '</div>' +
+      '<div class="calc">' + steps + '</div>' +
+      '<div class="ref">' + esc(t("refLabel")) + '<br>' + esc(BOOKS[3]) + '</div></div>';
+  }
+  function earningsCell(rep) {
+    var ed = rep.earningsDate;
+    if (!ed) return cell(t("earnings"), "N/A");
+    var d = new Date(String(ed).slice(0, 10) + "T00:00:00");
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var days = Math.floor((d - today) / 86400000);
+    if (days >= 0 && days <= EARNINGS_BLACKOUT_DAYS) return cell(t("earnings"), "📅 " + days + " " + t("days") + " (" + t("earningsBlackout") + ")", "red");
+    return cell(t("earnings"), String(ed).slice(0, 10) + " · " + (days >= 0 ? days + " " + t("daysToEarnings") : t("days")));
+  }
+  function renderReport(rep) {
+    var h = '<div class="report-head">' +
+      '<span class="sym">' + esc(rep.symbol) + '</span>' +
+      '<span class="nm">' + esc(rep.name || "") + '</span>' +
+      '<span class="sig ' + statusClass(rep.verdict) + '">' + esc(rep.statusText) + '</span></div>';
+    h += '<div class="grid" style="margin-bottom:14px;">' +
+      cell(t("price"), rep.price == null ? "N/A" : rep.ccy + num(rep.price, 2)) +
+      cell(t("change"), rep.changePct == null ? "N/A" : num(rep.changePct, 2) + "%", rep.changePct >= 0 ? "green" : "red") +
+      cell(t("dataSource"), rep.dataSource) +
+      cell(t("asOf"), rep.timestamp) +
+      earningsCell(rep) + '</div>';
+    h += '<div class="cards">' + card1(rep) + card2(rep) + card3(rep) + card4(rep) + '</div>';
+    el("report").innerHTML = h;
+  }
+  function fetchJsonMultiPath(basename) {
     var ts = Date.now();
     var urls = JSON_BASE_PATHS.map(function (p) { return p + basename + "?t=" + ts; });
     var idx = 0;
-    function tryNext() {
-      if (idx >= urls.length) {
-        return Promise.reject(new Error("所有路徑皆無法載入 " + basename));
-      }
+    function next() {
+      if (idx >= urls.length) return Promise.reject(new Error("all json paths failed"));
       var url = urls[idx++];
-      return fetch(url, { cache: "no-store" })
-        .then(function (res) {
-          if (!res.ok) return tryNext();
-          return res.text().then(function (txt) {
-            var clean = String(txt == null ? "" : txt).replace(/^\uFEFF/, "").trim();
-            if (clean.charAt(0) !== "{" || clean.indexOf("<!DOCTYPE") === 0 || clean.indexOf("<html") === 0) {
-              return tryNext();
-            }
-            try {
-              return JSON.parse(clean);
-            } catch (err) {
-              return tryNext();
-            }
-          });
-        })
-        .catch(function () { return tryNext(); });
+      return fetchTextTimeout(url, 12000).then(function (txt) {
+        var clean = String(txt == null ? "" : txt).replace(/^\uFEFF/, "").trim();
+        if (clean.charAt(0) !== "{" || clean.indexOf("<!DOCTYPE") === 0 || clean.indexOf("<html") === 0) return next();
+        try { return JSON.parse(clean); } catch (e) { return next(); }
+      }).catch(next);
     }
-    return tryNext();
+    return next();
   }
-
-  function init() {
+  function buildReport(symbol) {
+    symbol = String(symbol || "").trim().toUpperCase();
+    if (!symbol) return;
+    CURRENT_SYMBOL = symbol;
+    renderExamples();
+    el("ticker").value = symbol;
+    var rec = LOCAL_MAP[symbol];
+    var est = ESTIMATES[symbol] || {};
+    if (rec) {
+      fetchCsvSeries(symbol).then(function (csv) {
+        if (csv) renderReport(buildReportObject(symbol, rec.name || symbol, computeFromSeries(csv), localExtra(rec, est), rec));
+        else renderReport(buildReportObject(symbol, rec.name || symbol, indFromRecord(rec), localExtra(rec, est), rec));
+      });
+      return;
+    }
+    renderLoading();
+    fetchLive(symbol).then(function (res) {
+      var meta = res.meta || {};
+      var name = (meta.longName || meta.shortName) || symbol;
+      var eps = meta.epsTrailingTwelveMonths;
+      var extra = {
+        dataSource: "Yahoo Finance (Live)",
+        timestamp: meta.regularMarketTime ? new Date(meta.regularMarketTime * 1000).toISOString().slice(0, 19).replace("T", " ") : nowStamp(),
+        earningsDate: null, rule40: null, rule40Pass: null,
+        targetPrice: (eps != null) ? eps * 15 : null, floorPrice: (eps != null) ? eps * 9 : null,
+        epsNext: (eps != null) ? eps : null, eps: (eps != null) ? eps : null, basePer: 15, perLow: 9
+      };
+      renderReport(buildReportObject(symbol, name, computeFromSeries(res.series), extra));
+    }).catch(function () { renderError(t("errNoData") + " " + t("errNetwork")); });
+  }
+  function renderStatic() {
+    document.title = t("appTitle");
+    el("pageTitle").textContent = t("appTitle");
+    el("title").textContent = t("appTitle");
+    el("metaDesc").setAttribute("content", t("appTitle") + " — " + t("appSubtitle"));
+    el("capitalLabel").textContent = t("capitalLabel");
+    el("searchBtn").textContent = t("searchButton");
+    el("ticker").placeholder = t("searchPlaceholder");
+    el("hint").textContent = t("marketHint");
+    el("footer").textContent = t("footer");
+    document.documentElement.lang = (LOCALE === "zh") ? "zh-Hant" : LOCALE;
+    renderLang();
     renderRiskGate();
-    var capInput = document.getElementById("cap");
-    var capVal = document.getElementById("capVal");
+    renderExamples();
+    renderHealth();
+    renderDs();
+  }
+  function init() {
+    renderStatic();
+    var capInput = el("cap");
     function refreshCap() {
       CAPITAL = parseFloat(capInput.value) || 100000;
-      capVal.textContent = "$" + CAPITAL.toLocaleString("en-US");
+      if (CAPITAL < 1) CAPITAL = 100000;
+      el("capVal").textContent = "$" + CAPITAL.toLocaleString("en-US");
       renderRiskGate();
-      if (DATA) renderStocks();
+      if (CURRENT_SYMBOL) buildReport(CURRENT_SYMBOL);
     }
     capInput.addEventListener("input", refreshCap);
-
-    loadJsonMultiPath("latest_signals.json")
-      .then(function (d) {
-        DATA = d;
-        headerInfo();
-        renderStocks();
-      })
-      .catch(function (e) {
-        document.getElementById("subtitle").textContent = "載入資料失敗：" + e;
-        document.getElementById("content").innerHTML = '<div class="banner"><div class="lbl">無法載入 latest_signals.json（已依序嘗試 ./public/data/、./data/、/public/data/、/data/ 等路徑），請先執行 python -u quant_engine.py --offline</div></div>';
-      });
+    el("langSwitch").addEventListener("click", function (e) {
+      var b = e.target && e.target.getAttribute ? e.target : null;
+      if (!b || !b.getAttribute("data-lang")) return;
+      LOCALE = b.getAttribute("data-lang");
+      try { localStorage.setItem("psc_lang", LOCALE); } catch (err) {}
+      renderStatic();
+      if (CURRENT_SYMBOL) buildReport(CURRENT_SYMBOL);
+    });
+    el("searchBtn").addEventListener("click", function () { buildReport(el("ticker").value); });
+    el("ticker").addEventListener("keydown", function (e) { if (e.key === "Enter") buildReport(el("ticker").value); });
+    el("examples").addEventListener("click", function (e) {
+      var b = e.target && e.target.getAttribute ? e.target : null;
+      if (!b || !b.getAttribute("data-sym")) return;
+      buildReport(b.getAttribute("data-sym"));
+    });
+    fetchJsonMultiPath("latest_signals.json").then(function (d) {
+      LATEST = d;
+      DATATS = d.generated_at ? String(d.generated_at).replace("T", " ").slice(0, 19) : null;
+      var list = (d.assets && d.assets.Stocks) || [];
+      for (var i = 0; i < list.length; i++) LOCAL_MAP[list[i].symbol] = list[i];
+      if (DATATS) el("subtitle").textContent = DATATS;
+      renderHealth();
+      return fetchJsonMultiPath("custom_estimates.json").then(function (ce) {
+        ESTIMATES = (ce && ce.overrides) || {};
+      }).catch(function () { ESTIMATES = {}; });
+    }).then(function () {
+      buildReport(DEFAULT_SYMBOL);
+    }).catch(function () {
+      el("subtitle").textContent = t("loading");
+      renderError(t("errNoData"));
+    });
   }
-
   document.addEventListener("DOMContentLoaded", init);
 })();
 </script>
 </body>
 </html>
-
