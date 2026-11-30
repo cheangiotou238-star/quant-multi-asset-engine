@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T12:11:22+00:00",
+  "generated_at": "2026-11-30T12:19:06+00:00",
   "summary": {
     "total_assets": 3,
     "signal_counts": {
@@ -12,11 +12,11 @@
     }
   },
   "ledger_summary": {
-    "total_signals": 224,
+    "total_signals": 227,
     "by_symbol": {
-      "NVDA": 14,
-      "AAPL": 14,
-      "2330.TW": 14,
+      "NVDA": 15,
+      "AAPL": 15,
+      "2330.TW": 15,
       "BTC-USD": 14,
       "ETH-USD": 14,
       "SOL-USD": 14,
