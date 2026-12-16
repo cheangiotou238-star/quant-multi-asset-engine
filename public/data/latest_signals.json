@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T03:53:54+00:00",
+  "generated_at": "2026-12-16T09:36:50+00:00",
   "summary": {
     "total_assets": 3,
     "signal_counts": {
@@ -11,11 +11,11 @@
     }
   },
   "ledger_summary": {
-    "total_signals": 263,
+    "total_signals": 266,
     "by_symbol": {
-      "NVDA": 27,
-      "AAPL": 27,
-      "2330.TW": 27,
+      "NVDA": 28,
+      "AAPL": 28,
+      "2330.TW": 28,
       "BTC-USD": 14,
       "ETH-USD": 14,
       "SOL-USD": 14,
@@ -125,27 +125,27 @@
         "model": "Stocks",
         "model_label": "📈 個股波段 (Stocks)",
         "category": "Stocks",
-        "price": 2015.0,
-        "change_pct": 0.75,
+        "price": 2020.0,
+        "change_pct": 1.0,
         "data_source": "Yahoo Finance (Live)",
         "data_source_status": "Live",
         "signal": "🔴 跌破防守・停損出場",
         "market_regime": "🔴 跌破防守",
         "suggested_weight_pct": 0.0,
-        "ma20": 2142.75,
-        "ma25": 2164.2,
-        "ma60": 2315.33,
-        "ma200": 2259.8,
-        "rsi14": 37.06,
+        "ma20": 2143.0,
+        "ma25": 2164.4,
+        "ma60": 2315.42,
+        "ma200": 2259.82,
+        "rsi14": 37.54,
         "atr14": 77.28,
         "high20": 2350.0,
         "volatility_20d_pct": 3.54,
-        "breakout_entry_price": 2015.0,
-        "ideal_buy_price": 2015.0,
-        "current_defense_sl": 2164.2,
-        "stop_loss_price": 2164.2,
-        "take_profit_price": 2246.84,
-        "trailing_stop_price": 1844.98,
+        "breakout_entry_price": 2020.0,
+        "ideal_buy_price": 2020.0,
+        "current_defense_sl": 2164.4,
+        "stop_loss_price": 2164.4,
+        "take_profit_price": 2251.84,
+        "trailing_stop_price": 1849.98,
         "stress_slippage_pct": 0.15,
         "earnings_date": "2026-07-16",
         "endo_uptrend": false,
@@ -155,9 +155,9 @@
         "rule_of_40": 108.86,
         "rule_of_40_pass": true,
         "target_price_2": 2999.51,
-        "floor_price": 1331.26,
-        "atr_defense_sl": 1860.44,
-        "ma25_stop": 2164.2
+        "floor_price": 1364.58,
+        "atr_defense_sl": 1865.44,
+        "ma25_stop": 2164.4
       }
     ]
   }
